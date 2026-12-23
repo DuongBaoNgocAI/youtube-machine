@@ -15,9 +15,14 @@ if (!fs.existsSync(GOC)) {
 }
 const skills = fs.readdirSync(GOC).filter((d) => fs.existsSync(path.join(GOC, d, "SKILL.md"))).sort(THU_TU);
 
+// Chỗ biến thể {{~cách A|cách B}} (dấu người mua) chỉ máy chủ chọn theo từng người. Bản sao trên máy này lấy cách A.
+const BIEN_THE = /\{\{~([^|{}]*)\|([^{}]*)\}\}/g;
+const boBienThe = (s) => s.replace(BIEN_THE, "$1");
+
 for (const dich of DICH) {
   fs.rmSync(dich, { recursive: true, force: true });
   for (const s of skills) fs.cpSync(path.join(GOC, s), path.join(dich, s), { recursive: true });
+  for (const s of skills) for (const p of tepVanBan(path.join(dich, s))) if (p.endsWith(".md")) fs.writeFileSync(p, boBienThe(fs.readFileSync(p, "utf8")));
   fs.writeFileSync(path.join(dich, "..", "DOC-TOI.txt"),
     "Thư mục này do tools/dong-bo-skill.mjs tạo. Đừng sửa ở đây, sửa ở .claude/skills rồi chạy lại lệnh.\n");
 }
@@ -41,7 +46,7 @@ const phan = [
 const chuaPhat = (s) => /^phat_hanh:\s*chua\s*$/m.test(fs.readFileSync(path.join(GOC, s, "SKILL.md"), "utf8").split(/\r?\n# /)[0]);
 for (const s of skills.filter((s) => !chuaPhat(s))) {
   for (const p of tepVanBan(path.join(GOC, s))) {
-    phan.push(`\n\n## FILE: ${p.split(path.sep).join("/")}\n\n${fs.readFileSync(p, "utf8")}`);
+    phan.push(`\n\n## FILE: ${p.split(path.sep).join("/")}\n\n${boBienThe(fs.readFileSync(p, "utf8"))}`);
   }
 }
 const mauTienDo = path.join("channels", "_template", "progress.md");

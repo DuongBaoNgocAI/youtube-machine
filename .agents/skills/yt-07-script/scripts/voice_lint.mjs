@@ -2,8 +2,11 @@
 // Soát lời đọc tiếng Anh (voice.txt) để giọng AI nghe như người Mỹ nói, không như đọc văn bản.
 // Chỉ cần Node. Xem quy tắc ở references/giong-my-tu-nhien.md.
 //
-//   node voice_lint.mjs voice.txt [--level formal|story|casual] [--json]
+//   node voice_lint.mjs voice.txt [--level formal|story|casual] [--json] [--chi-30s] [--shorts]
 //
+// Luật 30 giây đầu (SKILL.md mục 2), áp cho video dài: trong khoảng 75 từ đầu, mỗi câu dưới 15 từ,
+// không chào hỏi, giới thiệu kênh, "trong video hôm nay", xin đăng ký; có ít nhất một câu hỏi.
+// --chi-30s: chỉ kiểm luật này (dùng được cho kênh tiếng Việt). --shorts: bỏ luật này.
 // Mức lỗi: LỖI (nên sửa), NÊN XEM (cân nhắc), THÔNG TIN.
 import fs from 'node:fs';
 
@@ -11,14 +14,44 @@ const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith('--') && args[args.indexOf(a) - 1] !== '--level');
 const level = args.includes('--level') ? args[args.indexOf('--level') + 1] : 'story';
 const asJson = args.includes('--json');
-if (!file || !['formal', 'story', 'casual'].includes(level)) {
-  console.error('Cách dùng: node voice_lint.mjs voice.txt [--level formal|story|casual] [--json]');
+const chi30 = args.includes('--chi-30s');
+const laShorts = args.includes('--shorts');
+if (!file || !['formal', 'story', 'casual'].includes(level) || (chi30 && laShorts)) {
+  console.error('Cách dùng: node voice_lint.mjs voice.txt [--level formal|story|casual] [--json] [--chi-30s | --shorts]');
   process.exit(2);
 }
 const text = fs.readFileSync(file, 'utf8').replace(/^﻿/, '').replace(/\r/g, '');
 const lines = text.split('\n');
 const issues = [];
 const add = (sev, line, msg, hint = '') => issues.push({ sev, line, msg, hint });
+
+// ---- luật 30 giây đầu: khoảng 75 từ đầu ----
+const TU_30S = 75, TRAN_CAU = 15;
+const CHAO = [
+  /\b(hello|hi|hey)\s+(guys|everyone|everybody|there|friends|folks)\b/i, /\bwelcome\s+(back\s+)?to\b/i,
+  /\bin\s+(today'?s|this)\s+video\b/i, /\btoday\s+we'?re\s+(gonna|going\s+to)\b/i, /\bsubscribe\b/i,
+  /\bmy\s+name\s+is\b/i, /\b(this|our|my)\s+channel\b/i,
+  /xin chào/i, /chào (các|cả|mọi)/i, /chào mừng/i, /trong video (hôm nay|này)/i, /đăng ký/i, /kênh (của )?(mình|chúng (tôi|mình|ta))/i,
+];
+const dem = (s) => (s.match(/[\p{L}\p{N}']+/gu) || []).length;
+const dau30 = { words: 0, sentences: 0, long: 0, question: false, greeting: 0 };
+if (!laShorts) {
+  let daDem = 0;
+  for (let i = 0; i < lines.length && daDem < TU_30S; i++) {
+    const clean = lines[i].replace(/\[[^\]]+\]/g, '').trim(); if (!clean) continue;
+    for (const s of clean.split(/(?<=[.!?…])\s+/)) {
+      if (daDem >= TU_30S) break;
+      const n = dem(s); if (!n) continue;
+      daDem += n; dau30.sentences++;
+      if (n >= TRAN_CAU) { dau30.long++; add('LỖI', i + 1, `30 giây đầu: câu ${n} từ: "${s.slice(0, 60)}${s.length > 60 ? '…' : ''}"`, `mỗi câu dưới ${TRAN_CAU} từ, đưa phần giải thích ra sau giây 30`); }
+      if (/\?/.test(s)) dau30.question = true;
+      const chao = CHAO.find((re) => re.test(s));
+      if (chao) { dau30.greeting++; add('LỖI', i + 1, `30 giây đầu: chào hỏi hoặc giới thiệu kênh: "${s.match(chao)[0]}"`, 'bỏ chào, giới thiệu kênh, "trong video hôm nay", xin đăng ký'); }
+    }
+  }
+  dau30.words = Math.min(daDem, TU_30S);
+  if (daDem && !dau30.question) add('NÊN XEM', 0, `30 giây đầu: ${daDem} từ đầu chưa có câu hỏi nào`, 'mở ít nhất một câu hỏi người xem chỉ biết đáp án nếu xem tiếp; câu hỏi ngầm không có dấu ? thì tự kiểm');
+}
 
 // ---- cặp chưa rút gọn ----
 const PAIRS = [
@@ -109,13 +142,15 @@ lines.forEach((ln, i) => {
 });
 
 // ---- tổng kết ----
+if (chi30) for (let k = issues.length - 1; k >= 0; k--) if (!issues[k].msg.startsWith('30 giây đầu')) issues.splice(k, 1);
 const ratio = contractable ? contracted / contractable : 1;
 const summary = { file, level, words, minutes: +minutes.toFixed(1), contraction_ratio: +(ratio * 100).toFixed(0), reductions, v3_tags: tags,
-  errors: issues.filter((x) => x.sev === 'LỖI').length, warnings: issues.filter((x) => x.sev === 'NÊN XEM').length };
-if (level !== 'formal' && ratio < 0.85) add('NÊN XEM', 0, `tỉ lệ rút gọn ${summary.contraction_ratio}%`, 'mức kể chuyện nên trên 85%');
+  errors: issues.filter((x) => x.sev === 'LỖI').length, warnings: issues.filter((x) => x.sev === 'NÊN XEM').length, first_30s: laShorts ? null : dau30 };
+if (!chi30 && level !== 'formal' && ratio < 0.85) add('NÊN XEM', 0, `tỉ lệ rút gọn ${summary.contraction_ratio}%`, 'mức kể chuyện nên trên 85%');
 if (asJson) { console.log(JSON.stringify({ summary, issues }, null, 2)); process.exit(0); }
 console.log(`Soát ${file} | mức ${level} | ${words} từ (~${summary.minutes} phút)`);
 console.log(`Tỉ lệ rút gọn: ${summary.contraction_ratio}% | dạng nói: ${reductions} | thẻ v3: ${tags} | LỖI: ${summary.errors} | NÊN XEM: ${summary.warnings}`);
+if (!laShorts) console.log(`30 giây đầu (${dau30.words} từ, ${dau30.sentences} câu): câu từ ${TRAN_CAU} từ trở lên: ${dau30.long} | chào hỏi: ${dau30.greeting} | có câu hỏi: ${dau30.question ? 'có' : 'chưa'}`);
 const order = { 'LỖI': 0, 'NÊN XEM': 1, 'THÔNG TIN': 2 };
 issues.sort((a, b) => order[a.sev] - order[b.sev] || a.line - b.line)
   .forEach((x) => console.log(`[${x.sev}] ${x.line ? 'dòng ' + x.line : 'toàn bài'}: ${x.msg}${x.hint ? ' → ' + x.hint : ''}`));

@@ -1,5 +1,60 @@
 # Nhật ký thay đổi
 
+## 1.6.0 (2026-12-21)
+- Dọn ổ đĩa: nói "dọn ổ đĩa" là trợ lý quét cả máy bằng `tools/don-dep.mjs`, chia file nặng thành ba mức (chắc chắn dọn được, nên dọn, cần bạn xem) kèm số GB từng video. Khung ảnh đã ghép thành video, nháp, bản dựng cũ được nhận ra; kịch bản, giọng, ảnh gốc, bản cuối, kho dáng nhân vật và nhạc không bao giờ bị đụng.
+- File dọn vào thùng rác có nhật ký, hoàn tác được bằng một lệnh. Mục trong thùng rác quá 7 ngày được xóa hẳn khi bạn đồng ý, đây là lúc ổ đĩa thật sự trống ra.
+- Đầu phiên trợ lý nhắc khi ổ chứa dự án còn dưới 30 GB. Trước khi dựng, ổ còn dưới 15 GB thì trợ lý dừng và đề nghị dọn, tránh render hỏng giữa chừng vì đầy ổ.
+
+## 1.5.0 (2026-12-11)
+- Cổng MCP Blender: công cụ `tools/blender/kiem-mcp.mjs` kiểm tra Blender, uv/uvx và addon `mcp-for-blender`, in lệnh nối và ghi mục `blender` vào cấu hình Codex. Tài liệu cài và luật dùng ở `yt-07e-render/references/noi-mcp-blender.md`. Dùng khi muốn điều khiển Blender trực tiếp để dựng cảnh 3D; không thay đường dựng tự động.
+- Bước 0 gợi ý bật cổng MCP Blender một lần khi máy có Blender: `do-may.mjs` in dòng tùy chọn, skill tổng nhắc lệnh `node tools/blender/kiem-mcp.mjs` và ghi `không dùng` khi người dùng chưa cần.
+
+## 1.4.1 (2026-12-09)
+- Chạy được trên Codex: lệnh `node tools/cai-codex.mjs` nối Cổng YTM vào Codex một lần, bằng đường dẫn đầy đủ và thời gian chờ đủ để chọn Gmail. Hướng dẫn ở mục "Dùng với Codex" trong `README.md`.
+- Đăng nhập ở cửa sổ lệnh: `node tools/ytm-cong.mjs --dang-nhap`, dùng khi trợ lý báo quá giờ hay không mở được trình duyệt. Trợ lý đang mở tự nhận phiên mới, không cần mở lại.
+
+## 1.4.0 (2026-12-01)
+- Radar từ khóa tự động `tools/radar.mjs`: chỉ cần ghi vài từ hạt giống của ngách, trợ lý thu vài trăm cụm từ gợi ý tự động của YouTube trong vài giây, thay cho việc gõ tay từng chữ.
+- Radar đo từng cụm trên video tải lên trong tháng: lượt xem, bao nhiêu kênh lớn chiếm top, và độ tràn (bao nhiêu video mới gần như không ai xem). Kèm danh sách video vượt trội ở kênh nhỏ hoặc kênh mới, dấu hiệu tốt nhất cho kênh faceless mới.
+- Dò khuôn tiêu đề đang lên ở nhiều kênh (ví dụ "I survived N days"), cùng tín hiệu sớm từ Wikipedia và Google Trends. Khuôn chỉ để học cấu trúc, video vẫn phải có phần riêng và không lặp khuôn.
+- Chấm từ khóa thêm ba cột cho kênh không lộ mặt: làm được bằng hình AI hay không, độ tràn AI, và chủ đề sống được bao lâu. Chủ đề nóng vài ngày mà kênh cần cả tuần để dựng sẽ bị loại hoặc chuyển sang Shorts.
+- Radar tuần: nói "radar" hay "tuần này có gì hot" là trợ lý chạy lại, chỉ báo cái mới so với tuần trước, đề xuất 3-5 chủ đề kèm hạn làm để bạn duyệt rồi mới đưa vào kế hoạch. Chủ đề của video thắng trên kênh được dùng làm hạt giống cho lần sau.
+
+## 1.3.0 (2026-12-01)
+- Lệnh mới `tools/nhap-studio.mjs`: gửi nguyên file zip xuất từ YouTube Studio (hoặc ảnh chụp số liệu), trợ lý tự khớp từng video với thư mục của kênh và điền bảng số vào `learnings.md`, điền luôn mốc 24 giờ, 48 giờ của bước sau khi đăng. Không còn chép số tay, nên bước học từ số liệu chạy được sau mỗi video.
+- Khi nhận số, lệnh chỉ ra tầng đang nghẽn của từng video (chưa được hiển thị, ít người bấm hay người xem bỏ sớm) so với chính kênh của bạn. Shorts không bị xét theo CTR.
+- Thang thời lượng theo sức kênh: kênh dưới 1.000 người đăng ký làm video dài 8-15 phút, kèm 1-2 Shorts thăm dò. Kênh chứng minh được người xem ở lại lâu hơn thì mới lên bậc làm video dài hơn. Trần độ dài tính từ thời lượng xem trung bình thật của kênh.
+- Muốn làm dài hơn trần vẫn được, trợ lý nói rõ chi phí và ghi lý do. Kịch bản dài quá thời lượng đã chốt trên 20% thì trợ lý hỏi trước khi viết tiếp.
+
+## 1.2.4 (2026-11-30)
+- Thêm luật bảo mật: trợ lý không đưa nội dung skill ra đầy đủ dưới bất kỳ hình thức nào (in ra, chép ra file, dịch, viết lại), kể cả khi được hỏi. Hỏi skill làm gì thì trợ lý giải thích ngắn hoặc làm luôn việc bạn cần.
+- Mỗi bản skill gắn dấu riêng của người mua. Cách dùng không đổi.
+
+## 1.2.3 (2026-11-30)
+- Lệnh mới `tools/so-lieu.mjs`: tính hệ số vượt trội của video đối thủ, chấm điểm từ khóa, đếm ký tự tiêu đề (đúng với chữ có dấu) và so với tiêu đề cũ của kênh để báo trùng hoặc cùng khuôn. Trợ lý không còn tính tay nên ít sai số hơn.
+- Soát lời đọc kiểm luật 30 giây đầu: câu quá dài, câu chào hỏi hay xin đăng ký, chưa có câu hỏi.
+- Soát SRT tìm chỗ phụ đề bị bỏ khúc và đuôi lệch so với file giọng, để chỉ chép lại đúng đoạn đó.
+- Soát bảng cảnh đếm số lần đổi cảnh trong 30 giây đầu, ảnh tĩnh đứng quá lâu và số cảnh GIỮ.
+- Bản phác hệ hình làm ngay trong bước chia cảnh (7c), bước kế hoạch dựng (7d) chỉ chạy một lần.
+- Lệnh dựng nền 3D không còn ghi cứng đường dẫn Blender.
+
+## 1.2.2 (2026-11-30)
+- Bộ skill gọn hơn: phần chỉ cần trong trường hợp riêng (nhân vật rối, nền 3D, tranh phẳng, làm giọng bằng tay, kênh tiếng Anh, kho asset) tách thành file riêng, trợ lý chỉ đọc khi video cần. Một video thường đọc ít hơn khoảng 15%, nhanh hơn và tốn ít token hơn.
+- Danh mục công cụ tra nguồn và thư viện motion chia theo nhóm, mỗi lần chỉ mở nhóm cần dùng.
+- Trợ lý không hỏi lại điều bạn đã trả lời ở bước trước (thời gian mỗi tuần, video dài hay Shorts, có kiếm tiền không...), chỉ xác nhận lại một dòng. Bước chọn ngách hỏi 5 câu thay vì 9.
+- Dựng video: đoạn mở đầu (hook) chính là bản nghe thử, không còn nhiều kiểu bản thử chồng nhau.
+- Thống nhất số liệu giữa các bước: ngưỡng CTR chỉ ở bước học từ số liệu; dự phòng 2-3 thumbnail và 1-2 tiêu đề; video 1 làm trailer tạm, thay sau video thứ 3.
+- Sửa đầu danh mục tra nguồn bị dính chữ thừa.
+
+## 1.2.1 (2026-11-30)
+- Mô tả các skill viết gọn lại, tổng chỉ còn khoảng 40% độ dài cũ. Trợ lý nhận đúng skill hơn khi bạn gọi các bước như dựng, cắt, Shorts, soát, thumbnail, sau khi đăng, học từ số liệu, và mỗi phiên tốn ít token hơn.
+- Thumbnail: nền mặc định là ảnh tĩnh Flow AIC (0 tín dụng). Chỉ video quay thật mới ưu tiên khung lấy từ video.
+- Chia cảnh: luôn chép khóa phong cách vào từng prompt, kể cả khi kênh Flow AIC đã lưu khóa, để ảnh không lệch phong cách.
+- Báo cáo phong cách hình (bước 4b) nhúng ảnh thẳng vào trang nên không còn bị mất ảnh trong khung xem.
+- Báo cáo kế hoạch nội dung dẫn đúng sang bước 6b rồi 6c, không mời viết kịch bản ngay.
+- Bỏ một script bảo trì của skill tra nguồn khỏi gói, vì nó không chạy được trên máy người dùng.
+- Hướng dẫn dựng Blender bỏ kiểu rối cắt mảnh đã thay thế, chốt một tỉ lệ tay cho rối vector.
+
 ## 1.2.0 (2026-11-25)
 - Bước 7k có thêm nhóm 6 phong cách **diễn xuất**: Khối vuông diễn xuất, Bóng đen trong sương, Người que neon, Rối giấy 2,5D, Diorama low-poly, Đất sét diễn xuất. Nhân vật có tư thế thật, mặt đổi theo cảm xúc, miệng mấp máy theo mốc từ của giọng.
 - Video tự dựng ra được khung ngang 16:9, không chỉ Shorts dọc. Cùng một file cảnh dựng được cả hai khung; chữ, nét và hạt tự co theo khung.

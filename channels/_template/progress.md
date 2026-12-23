@@ -31,6 +31,8 @@ Trước cột 8 luôn chạy `yt-07x-soat`, ô liền trước cột 8 chỉ đ
 - Định dạng chính: <xem kenh/dinh-dang.md; ví dụ kể chuyện, nói trước ống kính, hướng dẫn, Shorts>
 - Chế độ hướng dẫn: <người mới (giải thích kỹ) / nhanh (chỉ hỏi điều cần)>
 - Flow AIC: <id kênh / không dùng>
+- Người đăng ký: <số> (<ngày đọc>)
+- Bậc thời lượng: <0 / 1 / 2> (<ngày>), theo thang-thoi-luong.md
 
 ## Cấu hình dựng
 - Đường dựng đã chốt: <blender-day-du / blender-co-ban / capcut>

@@ -176,6 +176,7 @@ if (blender && !may.blender_tach_lop_parallax) canhBao.push("Python của Blende
 if (nen !== "win32" && nen !== "darwin") canhBao.push("CapCut không có bản cho hệ điều hành này");
 if (trong !== null && trong < 30) canhBao.push(`Ổ đĩa còn ${trong} GB, mỗi video Blender có thể chiếm 2-4 GB và lớp phủ thêm khoảng 4 GB`);
 if (!may.flow_aic) canhBao.push("Chưa thấy Flow AIC trên máy này; bước tạo hình sẽ đưa prompt để bạn dùng công cụ khác. Tải tại https://github.com/DuongBaoNgocAI/flow-aic-releases/releases/latest");
+if (blender) canhBao.push("Tùy chọn: nối cổng MCP để điều khiển Blender trực tiếp, dựng cảnh 3D tương tác — chạy `node tools/blender/kiem-mcp.mjs` (xem `yt-07e-render/references/noi-mcp-blender.md`)");
 
 const ketQua = { may, de_xuat: duong, ly_do: lyDo, canh_bao: canhBao };
 

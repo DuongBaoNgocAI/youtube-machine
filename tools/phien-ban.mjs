@@ -73,9 +73,19 @@ const cuoi = [
   `Hỗ trợ: nhóm Zalo ${goi.ho_tro}`,
   `Cập nhật miễn phí ${goi.cap_nhat}. Phạm vi dùng: ${goi.pham_vi}. Điều khoản ở LICENSE.txt.`,
 ];
+// Ổ chứa dự án sắp đầy: in một dòng do tools/don-dep.mjs kiem-cho trả về (không in gì khi còn đủ chỗ).
+function nhacO() {
+  const don = path.join(GOC, "tools", "don-dep.mjs");
+  if (!fs.existsSync(don)) return;
+  try {
+    const r = spawnSync(process.execPath, [don, "kiem-cho"], { encoding: "utf8", timeout: 10_000, windowsHide: true });
+    if (r.stdout?.trim()) console.log(r.stdout.trim());
+  } catch {}
+}
 const nhac = () => {
   if (loiCoMoi) console.log(loiCoMoi);
   if (loiGiaHan) console.log(loiGiaHan);
+  nhacO();
 };
 
 const daCai = docDau();

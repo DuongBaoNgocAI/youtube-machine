@@ -6,6 +6,7 @@
 //   node srt_tools.mjs normalize voice.fixed.srt --min 1.5 --max 8 --out scenes.srt
 //   node srt_tools.mjs chapters  scenes.srt --phrases chapters.txt
 //   node srt_tools.mjs scenes    scenes.srt [--json]
+//   node srt_tools.mjs kiem-khoang voice.srt [--khoang 3] [--mp3 voice.mp3] [--json]
 //
 // stats     : số dòng, tổng thời lượng, dòng quá ngắn / quá dài, chữ mỗi giây.
 // fix       : SRT từ Speech-to-Text hay sai chính tả tên riêng. Căn từng từ của SRT với lời gốc (voice.txt)
@@ -15,7 +16,11 @@
 //             tách dòng dài hơn --max giây tại dấu câu gần giữa nhất. Thời gian chia theo số ký tự.
 // chapters  : file phrases mỗi dòng "Tên chương | vài từ đầu chương". In danh sách chương YouTube (0:00 ...).
 // scenes    : in bảng cảnh: số, bắt đầu, khe (tới đầu dòng sau), thời lượng Flow làm tròn 4/6/8/10, chữ.
+// kiem-khoang: dò chỗ máy chép lời (Scribe) bỏ sót. Liệt kê khoảng trống giữa hai dòng liền nhau dài hơn
+//             --khoang giây (mặc định 3), dòng đầu bắt đầu muộn hơn mức đó, và với --mp3 so dòng cuối với độ dài
+//             MP3 (cần ffprobe, hoặc đặt biến FFPROBE), lệch quá 2 giây thì báo. Có vấn đề thì thoát mã 1.
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -25,7 +30,7 @@ const flag = (name) => argv.includes('--' + name);
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/^﻿/, '').replace(/\r/g, '');
 
 if (!cmd || !file) {
-  console.error('Cách dùng: node srt_tools.mjs <stats|fix|normalize|chapters|scenes> file.srt [tuỳ chọn]');
+  console.error('Cách dùng: node srt_tools.mjs <stats|fix|normalize|chapters|scenes|kiem-khoang> file.srt [tuỳ chọn]');
   process.exit(2);
 }
 
@@ -100,6 +105,8 @@ if (cmd === 'stats') {
   console.log(`Số từ: ${words} | Tốc độ: ${(words / total).toFixed(2)} từ/giây`);
   console.log(`Dòng ngắn nhất: ${Math.min(...durs).toFixed(2)} s | dài nhất: ${Math.max(...durs).toFixed(2)} s | trung bình: ${(durs.reduce((a, b) => a + b, 0) / durs.length).toFixed(2)} s`);
   console.log(`Dòng dưới 1,5 s: ${short} | trên 8 s: ${long} | khoảng lặng trên 1,5 s: ${gaps}`);
+  const hong = cues.slice(1).filter((c, i) => c.start - cues[i].end > 3).length;
+  if (hong) console.log(`Khoảng trống trên 3 s: ${hong} (có thể máy chép lời bỏ sót, chạy kiem-khoang để xem mốc)`);
   process.exit(0);
 }
 
@@ -227,6 +234,41 @@ if (cmd === 'scenes') {
   if (flag('json')) { console.log(JSON.stringify(rows, null, 2)); process.exit(0); }
   rows.forEach((r) => console.log(`${String(r.scene).padStart(3)}  ${r.start_tc.padStart(6)}  ${r.slot.toFixed(2).padStart(5)}s  ${String(r.flow_duration).padStart(2)}s  ${r.text}`));
   process.exit(0);
+}
+
+// ---------- kiem-khoang ----------
+if (cmd === 'kiem-khoang') {
+  const nguong = +opt('khoang', 3), lechDuoi = 2;
+  if (!(nguong > 0)) { console.error('--khoang phải là số giây lớn hơn 0'); process.exit(2); }
+  const khoang = [];
+  if (cues[0].start > nguong) khoang.push({ sau: 0, tu: 0, den: +cues[0].start.toFixed(3), dai: +cues[0].start.toFixed(2), chu_truoc: '(đầu file)', chu_sau: cues[0].text });
+  cues.slice(1).forEach((c, i) => {
+    const g = c.start - cues[i].end;
+    if (g > nguong) khoang.push({ sau: i + 1, tu: +cues[i].end.toFixed(3), den: +c.start.toFixed(3), dai: +g.toFixed(2), chu_truoc: cues[i].text, chu_sau: c.text });
+  });
+  const cuoi = cues[cues.length - 1].end;
+  let duoi = null;
+  const mp3 = opt('mp3');
+  if (mp3) {
+    if (!fs.existsSync(mp3)) { console.error('Không thấy file ' + mp3); process.exit(2); }
+    const r = spawnSync(process.env.FFPROBE || 'ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', mp3], { encoding: 'utf8' });
+    const dai = parseFloat(r.stdout);
+    duoi = Number.isFinite(dai)
+      ? { mp3: +dai.toFixed(2), srt_cuoi: +cuoi.toFixed(2), lech: +(dai - cuoi).toFixed(2), canh_bao: dai - cuoi > lechDuoi }
+      : { loi: r.error ? 'không chạy được ffprobe (chưa cài hoặc không có trong PATH)' : 'ffprobe không đọc được độ dài MP3' };
+  }
+  const coVanDe = khoang.length > 0 || !!duoi?.canh_bao;
+  if (flag('json')) { console.log(JSON.stringify({ nguong, khoang, duoi }, null, 2)); process.exit(coVanDe ? 1 : 0); }
+  const cat = (t) => (t.length > 50 ? t.slice(0, 50) + '…' : t);
+  console.log(`Kiểm khoảng trống trên ${nguong} s: ${khoang.length} chỗ`);
+  khoang.forEach((k) => console.log(k.sau
+    ? `- ${mmss(k.tu)} → ${mmss(k.den)} (${k.dai.toFixed(1)} s) sau dòng ${k.sau}: "${cat(k.chu_truoc)}" | tiếp: "${cat(k.chu_sau)}"`
+    : `- ${mmss(k.tu)} → ${mmss(k.den)} (${k.dai.toFixed(1)} s) trước dòng 1: "${cat(k.chu_sau)}"`));
+  if (!mp3) console.log('Đuôi file: chưa kiểm (thêm --mp3 <file.mp3>).');
+  else if (duoi.loi) console.log(`Đuôi file: chưa kiểm, ${duoi.loi}.`);
+  else console.log(`Đuôi file: MP3 dài ${mmss(duoi.mp3)} (${duoi.mp3} s), dòng cuối hết ở ${duoi.srt_cuoi} s, lệch ${duoi.lech} s${duoi.canh_bao ? ` → quá ${lechDuoi} s, có thể mất đoạn cuối` : ', ổn'}.`);
+  if (coVanDe) console.log('Nghe chỗ báo trong MP3. Có lời mà SRT trống thì chép lại riêng đoạn đó (ví dụ Whisper trên máy) và ghép vào SRT; không tạo lại giọng.');
+  process.exit(coVanDe ? 1 : 0);
 }
 
 console.error('Lệnh không hợp lệ: ' + cmd); process.exit(2);
