@@ -30,4 +30,6 @@ Bạn tự chịu trách nhiệm về nội dung đăng tải, chi phí các cô
 - topojson-client: giấy phép ISC, tools/phim-3d/web/lib/LICENSE-topojson.txt
 - Bản đồ đất liền: dữ liệu Natural Earth, phạm vi công cộng
 
+Sculta (GPL-3.0-or-later, tác giả wrong-nebula) không nằm trong bộ này. Bạn chọn dùng thì lệnh tools/phim-3d/mo-hinh.mjs cai tải nó từ npm về máy bạn, theo giấy phép riêng của nó.
+
 Các công cụ bên ngoài (Flow AIC, Eureka AIC, ElevenLabs, CapCut, Blender, ffmpeg) không đi kèm và có điều khoản riêng.

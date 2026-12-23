@@ -1,0 +1,14 @@
+# Ban khoi dau: sua hoac thay het. Moi ten khong bat dau bang "_" la mot mo hinh duoc xuat.
+# Truc z huong LEN khi viet o day. Sang Three.js: x giu nguyen, z thanh y (len), y thanh -z.
+# Dat goc toa do o cho vat se xoay hoac cham dat, vi do la tam xoay trong phim.
+units("m")
+
+# Khoi da vat canh, mot goc sut
+khoi_da = box(2.2, 1.5, 1.5, z0=0) | bevel(all, 0.05) | cut(box(0.7, 0.7, 0.7) | rot(35, 40, 20), at=(1.18, 0.86, 1.52))
+
+# Binh gom: quay mot duong vien quanh truc z
+binh = revolve([(0,0), (0.12,0.02), (0.24,0.3), (0.26,0.5), (0.16,0.72), (0.1,0.8), (0.14,0.88), (0,0.88)], segs=24)
+
+# Xe truot: bo phan phu "_thanh" ghep hai ben, them bon thanh ngang
+_thanh = extrude2d([(-1.7,0), (1.45,0), (1.95,0.34), (1.85,0.46), (1.4,0.24), (-1.7,0.24)], -0.09, 0.09) | rot(90, 0, 0)
+xe_truot = _thanh | move(0, 0.55, 0) | add(_thanh | move(0, -0.55, 0)) | add(box(0.16, 1.4, 0.12), at=[(-1.4,0,0.26), (-0.5,0,0.26), (0.4,0,0.26), (1.25,0,0.26)])

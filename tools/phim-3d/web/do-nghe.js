@@ -24,6 +24,8 @@ export function tam(shape, d, vat = 0, seg = 20) { // tấm nằm ngang, mặt d
 }
 export const hop = (w, h, d, r, x = 0, y = 0, z = 0) => { const g = r ? new RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g }
 export const gop = ds => mergeGeometries(ds.map(g => g.index ? g.toNonIndexed() : g))
+// Mô hình Sculta do lệnh mo-hinh.mjs xuat sinh ra: import DU from './<tên>-mo-hinh.js'; const M = moHinh(DU); M.ten_mo_hinh là BufferGeometry
+export const moHinh = du => Object.fromEntries(Object.entries(du).map(([k, v]) => { const g = new THREE.BufferGeometry(); v.forEach((s, i) => g.setAttribute(i ? 'normal' : 'position', new THREE.BufferAttribute(new Float32Array(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer), 3))); return [k, g] }))
 
 // Nhóm vật lặp: ds = [vị trí, thang, góc quay quanh y, màu?]
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _y = V(0, 1, 0)

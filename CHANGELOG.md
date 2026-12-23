@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 1.8.0 (2026-12-23)
+- Phim 3D (bước 7p) dựng được mô hình chi tiết bằng Sculta: khối đá sứt góc, xe trượt, bình gốm, công trình, dụng cụ, vật nhiều bộ phận ghép. Công cụ mới `tools/phim-3d/mo-hinh.mjs` tạo mẫu, vẽ tờ ảnh xem trước, kiểm lưới rồi đưa mô hình thẳng vào phim Three.js. Không tốn tín dụng hình.
+- Sculta là tùy chọn và không nằm trong bộ skill. Trợ lý hỏi bạn trước khi tải lần đầu (khoảng 2 MB từ npm, phần mềm miễn phí, giấy phép GPL-3.0). Không cài thì phim 3D vẫn làm được như cũ.
+- Đã dựng thử một phim 30 giây xây kim tự tháp với 23 mô hình bằng cách này. Bước 7p vẫn là bản thử: chỉ có khung ngang 16:9, mới đo trên máy Windows có card rời.
+
 ## 1.7.0 (2026-12-23)
 - Skill mới `yt-07p-phim-3d`: làm phim khoa học 3D một cú máy liền bằng code Three.js, đi vào trong một vật hay một nơi (hố đen, lòng Trái Đất, đồng hồ, con chip). Hình vẽ ngay trên máy, không tốn tín dụng hình. Nói "làm phim 3D", "bên trong X" hay "zoom vũ trụ" là trợ lý lập bảng hành trình cho bạn duyệt, rồi viết phim, vẽ thử, làm tiếng, dựng nháp 540p và bản 1080p.
 - Công cụ `tools/phim-3d/phim-3d.mjs` có lệnh vẽ thử từng mốc, soát chỗ nối cảnh, ghép giọng đọc và dò khung đen chớp trước khi đăng. Kèm một bản khởi đầu 14 giây và mã của 5 phim mẫu để trợ lý học cách làm. Phim mẫu nhiều người cùng có, đừng đăng lại nguyên bản. Phim mẫu không kèm file tiếng động.

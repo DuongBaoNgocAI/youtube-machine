@@ -4,7 +4,7 @@
 
 **A start-to-finish workflow for building a YouTube channel, from zero to a published video, run by an AI assistant on your own computer.**
 
-Version 1.7.0 · Published by AI CỘNG VN · [Tiếng Việt](README.md)
+Version 1.8.0 · Published by AI CỘNG VN · [Tiếng Việt](README.md)
 
 YouTube Machine is a set of 29 skills for AI coding assistants that run on your machine. It works best with Claude Code. The skills take you through every step, from picking a niche to publishing a video and learning from real analytics. Before each step, the assistant asks you a few questions, so the channel ends up reflecting your own choices. Everything is saved in a per-channel folder, so you can pick up where you left off at any time.
 
@@ -146,8 +146,9 @@ These are frames taken straight from videos the author made with this workflow i
 
 ## What's new
 
-Main changes from 1.3.0 to 1.7.0. The full list is in [CHANGELOG.md](CHANGELOG.md) (Vietnamese).
+Main changes from 1.3.0 to 1.8.0. The full list is in [CHANGELOG.md](CHANGELOG.md) (Vietnamese).
 
+- **Detailed 3D models with Sculta (1.8.0).** `tools/phim-3d/mo-hinh.mjs` builds structures, tools, vehicles and machines from code, checks the meshes and loads them into the 3D film. Optional; Sculta is downloaded separately once you agree.
 - **One-take 3D films (1.7.0).** The `yt-07p-phim-3d` skill writes 3D science films in Three.js, with sound and checks for joins and broken frames. No image credits needed.
 - **Keyword radar.** Give it a few seed words and `tools/radar.mjs` collects a few hundred YouTube suggestions, measures this month's views and finds breakout videos on small channels.
 - **YouTube Studio import.** Send the zip exported from Studio and `tools/nhap-studio.mjs` matches each video and points to the bottleneck: not being shown, not being clicked, or viewers leaving early.
@@ -279,6 +280,7 @@ You don't need to install everything up front. The assistant tells you what each
 | Blender 5.x + ffmpeg | Automated editing |
 | MCP for Blender (`uvx mcp-for-blender` + addon) | Control Blender directly to build 3D scenes, optional. Install and connect with `node tools/blender/kiem-mcp.mjs` |
 | Chrome or Edge + ffmpeg | Builds 3D videos (steps 7k and 7p). Sound in 7p also needs Python with numpy and scipy |
+| [Sculta](https://github.com/wrong-nebula/sculta) | Builds detailed 3D models for step 7p, optional. Free software under GPL-3.0, downloaded separately with `node tools/phim-3d/mo-hinh.mjs cai` |
 | CapCut | Manual editing, suited to lower-end machines |
 | HyperFrames + ffmpeg | Motion graphics, fetched via `npx` on demand |
 
