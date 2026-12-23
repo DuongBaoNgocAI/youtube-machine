@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 1.7.0 (2026-12-23)
+- Skill mới `yt-07p-phim-3d`: làm phim khoa học 3D một cú máy liền bằng code Three.js, đi vào trong một vật hay một nơi (hố đen, lòng Trái Đất, đồng hồ, con chip). Hình vẽ ngay trên máy, không tốn tín dụng hình. Nói "làm phim 3D", "bên trong X" hay "zoom vũ trụ" là trợ lý lập bảng hành trình cho bạn duyệt, rồi viết phim, vẽ thử, làm tiếng, dựng nháp 540p và bản 1080p.
+- Công cụ `tools/phim-3d/phim-3d.mjs` có lệnh vẽ thử từng mốc, soát chỗ nối cảnh, ghép giọng đọc và dò khung đen chớp trước khi đăng. Kèm một bản khởi đầu 14 giây và mã của 5 phim mẫu để trợ lý học cách làm. Phim mẫu nhiều người cùng có, đừng đăng lại nguyên bản. Phim mẫu không kèm file tiếng động.
+- Bước 7p đang là bản thử: chỉ có khung ngang 16:9, hợp phim khoảng 1 phút. Cần Chrome hoặc Edge và ffmpeg, phần tiếng cần thêm Python có numpy và scipy. Mới đo trên máy Windows có card rời, chưa đo trên máy không có card rời và máy Mac.
+- Radar từ khóa: khi YouTube không trả số người đăng ký của kênh, ô đó ghi "?" và có cảnh báo, không còn bị tính nhầm là kênh nhỏ. Sửa lỗi đọc sai số người đăng ký khi trang trả về tiếng Việt.
+- Sửa đoạn cấu hình Codex trong `README.md` bị hỏng đường dẫn.
+
 ## 1.6.0 (2026-12-21)
 - Dọn ổ đĩa: nói "dọn ổ đĩa" là trợ lý quét cả máy bằng `tools/don-dep.mjs`, chia file nặng thành ba mức (chắc chắn dọn được, nên dọn, cần bạn xem) kèm số GB từng video. Khung ảnh đã ghép thành video, nháp, bản dựng cũ được nhận ra; kịch bản, giọng, ảnh gốc, bản cuối, kho dáng nhân vật và nhạc không bao giờ bị đụng.
 - File dọn vào thùng rác có nhật ký, hoàn tác được bằng một lệnh. Mục trong thùng rác quá 7 ngày được xóa hẳn khi bạn đồng ý, đây là lúc ổ đĩa thật sự trống ra.

@@ -18,6 +18,7 @@ const KENH_LON = 500000;        // Kênh trên 500 nghìn sub làm điểm cạn
 const XEM_IT = 1000;            // Video tháng này dưới 1.000 lượt xem tính vào độ tràn.
 const DINH_WIKI = 2;            // Trung bình 7 ngày gấp 2 lần trung vị 1 năm là tăng vọt.
 const SHORT_TOI_DA = 180;
+const THIEU_SUB = 0.2;          // Quá 20% video không đọc được sub thì không tính % kênh lớn, vượt trội, cạnh tranh.
 const UA_WEB = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 const UA_API = "ytm-radar/1.0 (YouTube Machine; keyword research)";
 const DUOI_EN = "a b c d e f g h i j k l m n o p q r s t u v w x y z how why what what if is can does best vs explained".split(" ");
@@ -85,8 +86,8 @@ function trungVi(a) {
   return s.length % 2 ? s[g] : (s[g - 1] + s[g]) / 2;
 }
 const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
-async function layVan(url, ua = UA_API, ms = 15000) {
-  const r = await fetch(url, { headers: { "User-Agent": ua, "Accept-Language": `${hl}-${gl},${hl};q=0.9` }, signal: AbortSignal.timeout(ms) });
+async function layVan(url, ua = UA_API, ms = 15000, ngonNguTrang = `${hl}-${gl},${hl};q=0.9`) {
+  const r = await fetch(url, { headers: { "User-Agent": ua, "Accept-Language": ngonNguTrang }, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.text();
 }
@@ -136,15 +137,17 @@ const docSoSub = (s) => {
 async function thongTinKenh(id) {
   if (!id) return null;
   const cu = boNhoKenh[id];
-  if (cu && Date.now() - cu.luc < 7 * 864e5) return cu;
+  // Bản ghi thiếu sub hoặc ngày vào là lần đọc hỏng: đọc lại, không giữ 7 ngày.
+  if (cu && cu.sub != null && cu.ngayVao != null && Date.now() - cu.luc < 7 * 864e5) return cu;
   try {
-    const van = await layVan(`https://www.youtube.com/channel/${id}/about?hl=en&gl=US`, UA_WEB);
+    const van = await layVan(`https://www.youtube.com/channel/${id}/about?hl=en&gl=US`, UA_WEB, 15000, "en-US,en;q=0.9");
+    // YouTube theo Accept-Language hơn hl=en trên URL: phải xin tiếng Anh ở cả hai, không thì ra "32,4 N người đăng ký".
     // Trang còn chứa số sub của kênh khác (kênh nổi bật, gợi ý): chỉ lấy ô của khung Giới thiệu, rồi phần đầu trang.
     const sub = (van.match(/"subscriberCountText":"([\d.,]+[KMB]?) subscribers?"/) || van.match(/"metadataParts":\[\{"text":\{"content":"([\d.,]+[KMB]?) subscribers?"/) || [])[1];
     const vao = (van.match(/"joinedDateText":\{"content":"Joined ([A-Z][a-z]{2} \d{1,2}, \d{4})"/) || [])[1];
     const soVideo = (van.match(/"videoCountText":"([\d.,]+[KMB]?) videos?"/) || [])[1];
     const tt = { sub: sub ? docSoSub(sub) : null, ngayVao: vao ? Date.parse(vao + " UTC") : null, soVideo: soVideo ? docSoSub(soVideo) : null, luc: Date.now() };
-    boNhoKenh[id] = tt;
+    if (tt.sub != null && tt.ngayVao != null) boNhoKenh[id] = tt; else delete boNhoKenh[id];
     return tt;
   } catch { return null; }
 }
@@ -182,20 +185,24 @@ async function vuotTroi(dsCum, soVideo = SO_VIDEO) {
       v.tuoiKenh = k?.ngayVao ? Math.floor((Date.now() - k.ngayVao) / 864e5) : null;
       v.heSo = v.sub ? +(v.xem / Math.max(v.sub, 100)).toFixed(1) : null;
       v.short = v.thoiLuong != null && v.thoiLuong <= SHORT_TOI_DA;
-      v.vuotTroi = v.heSo != null && v.heSo >= VUOT_TROI && ((v.sub ?? Infinity) < KENH_NHO || (v.tuoiKenh ?? Infinity) < KENH_MOI);
+      v.vuotTroi = v.heSo == null ? null : v.heSo >= VUOT_TROI && ((v.sub ?? Infinity) < KENH_NHO || (v.tuoiKenh ?? Infinity) < KENH_MOI);
     }
     const tvXem = trungVi(top.ds.map((v) => v.xem));
     const top10 = top.ds.slice(0, 10);
-    const ptLon = top10.length ? top10.filter((v) => (v.sub ?? 0) >= KENH_LON).length / top10.length : null;
+    // Thiếu sub nhiều thì để trống, không coi là kênh nhỏ. Thiếu ít thì chỉ tính trên video đọc được sub.
+    const thieu = (ds) => ds.filter((v) => v.sub == null).length;
+    const du = (ds) => ds.length > 0 && thieu(ds) / ds.length <= THIEU_SUB;
+    const coSub10 = top10.filter((v) => v.sub != null);
+    const ptLon = du(top10) ? coSub10.filter((v) => v.sub >= KENH_LON).length / coSub10.length : null;
     // Dưới 10 video mới trong tháng thì không đo tràn: ít người làm, có thể là khoảng trống hoặc ít nhu cầu (6c xem tiếp).
     const ptTran = moi.ds.length >= 10 ? moi.ds.filter((v) => v.xem < XEM_IT).length / moi.ds.length : null;
-    const soVT = top.ds.filter((v) => v.vuotTroi).length;
+    const soVT = du(top.ds) ? top.ds.filter((v) => v.vuotTroi).length : null;
     // Điểm gợi ý theo thang 1-5 của yt-03; Hợp kênh, Faceless, Tuổi thọ để người và trợ lý điền.
     const nhuCau = tvXem == null ? null : Math.min(5, diem5(tvXem, [1e4, 5e4, 2e5, 1e6]) + (soVT >= 2 ? 1 : 0));
-    const canhTranh = ptLon == null ? null : Math.max(1, diem5(ptLon, [0.1, 0.3, 0.5, 0.7]) - (soVT ? 1 : 0));
+    const canhTranh = ptLon == null || soVT == null ? null : Math.max(1, diem5(ptLon, [0.1, 0.3, 0.5, 0.7]) - (soVT ? 1 : 0));
     const tran = ptTran == null ? null : diem5(ptTran, [0.2, 0.4, 0.6, 0.8]);
-    ket.push({ cum, tvXem, ptLon, ptTran, soVuotTroi: soVT, nhuCau, canhTranh, tran, soMoi: moi.ds.length, top: top.ds, loi: [top.loi, moi.loi].filter(Boolean) });
-    if (!coJson) process.stderr.write(`  ${cum}: ${top.ds.length} video, ${soVT} vượt trội ở kênh nhỏ\n`);
+    ket.push({ cum, tvXem, ptLon, ptTran, soVuotTroi: soVT, nhuCau, canhTranh, tran, soMoi: moi.ds.length, thieuSub: thieu(top.ds), top: top.ds, loi: [top.loi, moi.loi].filter(Boolean) });
+    if (!coJson) process.stderr.write(`  ${cum}: ${top.ds.length} video, ${soVT ?? "?"} vượt trội ở kênh nhỏ${thieu(top.ds) ? `, thiếu sub ${thieu(top.ds)} video` : ""}\n`);
     await ngu(500);
   }
   fs.mkdirSync(thuMucRadar, { recursive: true });
@@ -291,18 +298,28 @@ function inGoiY(g, toiDa = 60) {
   if (g.ds.length > toiDa) o.push("", `Còn ${g.ds.length - toiDa} cụm, xem bản .json.`);
   return o;
 }
+function canhBaoSub(ds) {
+  const thieu = ds.filter((c) => c.thieuSub);
+  if (!thieu.length) return [];
+  const trong = thieu.filter((c) => c.ptLon == null || c.soVuotTroi == null);
+  const o = ["", `**Cảnh báo: không đọc được số sub của ${thieu.reduce((a, c) => a + c.thieuSub, 0)}/${ds.reduce((a, c) => a + c.top.length, 0)} video** (${thieu.map((c) => `${oBang(c.cum)}: ${c.thieuSub}/${c.top.length}`).join("; ")}).`];
+  if (trong.length) o.push(`Ô "?" là chưa biết, không phải 0. Đừng chấm Cạnh tranh các cụm này khi chưa xem sub bằng mắt; Nhu cầu của chúng có thể thấp hơn thật 1 điểm. Chạy lại sau; vẫn thiếu thì có thể YouTube đã đổi trang kênh, cần sửa thongTinKenh trong tools/radar.mjs.`);
+  if (trong.length < thieu.length) o.push("Cụm vẫn có số là tính trên các video đọc được sub (kênh có thể ẩn số sub).");
+  return o;
+}
 function inVuotTroi(ds) {
   const o = ["## Nhu cầu, cạnh tranh, độ tràn (video tải lên tháng này)", "",
     "Điểm gợi ý 1-5 theo thang yt-03, chỉ đo video tải lên trong tháng này: chủ đề lâu dài có thể bị chấm thấp, xem thêm Trends và 6c. Tràn = % video mới dưới 1.000 lượt xem (cao là đang bị làm tràn); dưới 10 video mới thì ghi \"ít video mới\". Kiểm lại bằng mắt trước khi chấm.", "",
     "| Cụm | Trung vị xem top | % kênh lớn top 10 | Vượt trội kênh nhỏ | Tràn | Nhu cầu | Cạnh tranh | Tràn (1-5) |", "|---|---|---|---|---|---|---|---|"];
-  for (const c of ds) o.push(`| ${oBang(c.cum)} | ${dinhSo(c.tvXem)} | ${c.ptLon == null ? "?" : Math.round(c.ptLon * 100) + "%"} | ${c.soVuotTroi} | ${c.ptTran == null ? (c.soMoi ? "ít video mới" : "?") : Math.round(c.ptTran * 100) + "%"} (${c.soMoi}) | ${c.nhuCau ?? "?"} | ${c.canhTranh ?? "?"} | ${c.tran ?? "?"} |`);
+  for (const c of ds) o.push(`| ${oBang(c.cum)} | ${dinhSo(c.tvXem)} | ${c.ptLon == null ? "?" : Math.round(c.ptLon * 100) + "%"} | ${c.soVuotTroi ?? "?"} | ${c.ptTran == null ? (c.soMoi ? "ít video mới" : "?") : Math.round(c.ptTran * 100) + "%"} (${c.soMoi}) | ${c.nhuCau ?? "?"} | ${c.canhTranh ?? "?"} | ${c.tran ?? "?"} |`);
+  o.push(...canhBaoSub(ds));
   const vt = ds.flatMap((c) => c.top.filter((v) => v.vuotTroi).map((v) => ({ ...v, cum: c.cum }))).sort((a, b) => b.heSo - a.heSo);
   o.push("", `## Video vượt trội ở kênh nhỏ hoặc kênh mới (${vt.length})`, "",
     "| Video | Kênh | Sub | Tuổi kênh | Xem | Hệ số | Dài | Cụm |", "|---|---|---|---|---|---|---|---|");
   for (const v of vt.slice(0, 40)) o.push(`| [${oBang(v.tieuDe)}](https://youtu.be/${v.id}) | ${oBang(v.kenh)} | ${dinhSo(v.sub)} | ${v.tuoiKenh == null ? "?" : v.tuoiKenh + " ngày"} | ${dinhSo(v.xem)} | ${v.heSo}x | ${v.short ? "Short" : v.thoiLuong ? Math.round(v.thoiLuong / 60) + "'" : "?"} | ${oBang(v.cum)} |`);
   o.push("", "## Bảng chấm nháp (dán vào keywords-raw.md, điền Hợp kênh, Faceless, Tuổi thọ, Loại rồi chạy so-lieu.mjs tu-khoa)", "",
     "| Cụm | Loại | Nhu cầu | Cạnh tranh | Hợp kênh | Faceless | Tràn | Tuổi thọ | Ghi chú |", "|---|---|---|---|---|---|---|---|---|");
-  for (const c of ds) o.push(`| ${oBang(c.cum)} |  | ${c.nhuCau ?? ""} | ${c.canhTranh ?? ""} |  |  | ${c.tran ?? ""} |  | radar ${ngayTep}: ${c.soVuotTroi} vượt trội, tràn ${c.ptTran == null ? "?" : Math.round(c.ptTran * 100) + "%"} |`);
+  for (const c of ds) o.push(`| ${oBang(c.cum)} |  | ${c.nhuCau ?? ""} | ${c.canhTranh ?? ""} |  |  | ${c.tran ?? ""} |  | radar ${ngayTep}: ${c.soVuotTroi ?? "?"} vượt trội, tràn ${c.ptTran == null ? "?" : Math.round(c.ptTran * 100) + "%"} |`);
   const loi = ds.flatMap((c) => c.loi.map((l) => `${c.cum}: ${l}`));
   if (loi.length) o.push("", "Lỗi: " + loi.join("; "));
   return o;
@@ -422,12 +439,13 @@ if (lenh === "goi-y") {
     "## Mới so với lần trước" + (truoc ? ` (${truoc.ten.replace(/^radar-|\.json$/g, "")})` : ""), "",
     ...(truoc ? [
       `- Cụm gợi ý mới (${moi.goiY.length}): ${moi.goiY.join(", ") || "không có"}`,
-      `- Video vượt trội mới ở kênh nhỏ (${moi.video.length}): ${moi.video.slice(0, 8).map((v) => `${v.tieuDe} (${dinhSo(v.xem)}, ${v.heSo}x)`).join("; ") || "không có"}`,
+      `- Video vượt trội mới ở kênh nhỏ (${moi.video.length}): ${moi.video.slice(0, 8).map((v) => `${v.tieuDe} (${dinhSo(v.xem)}, ${v.heSo}x)`).join("; ") || (vt.some((c) => c.soVuotTroi == null) ? "không rõ, thiếu số sub" : "không có")}`,
       `- Bài Wikipedia mới tăng vọt: ${moi.wiki.join(", ") || "không có"}`,
     ] : ["- Lần radar đầu tiên của kênh, tuần sau mới so được."]), ""];
   const dong = [...tomTat, ...inVuotTroi(vt), "", ...inKhuon(k), "", ...inSom(s), "", ...inGoiY(gy, 150)];
   const md = ghiFile("radar", dong, json);
-  ra = coJson ? json : [...tomTat, ...inVuotTroi(vt).slice(0, 8 + vt.length), "", `Đầy đủ (video vượt trội, khuôn, tín hiệu sớm, gợi ý): ${md}`];
+  const bangVT = inVuotTroi(vt);
+  ra = coJson ? json : [...tomTat, ...bangVT.slice(0, bangVT.findIndex((d) => d.startsWith("## Video vượt trội")) + 1), "", `Đầy đủ (video vượt trội, khuôn, tín hiệu sớm, gợi ý): ${md}`];
 } else dung(`Không có lệnh "${lenh}". Xem --help.`);
 
 console.log(coJson ? JSON.stringify(ra, null, 1) : ra.join("\n"));

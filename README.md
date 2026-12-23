@@ -4,9 +4,9 @@
 
 **Quy trình xây kênh YouTube từ số 0 đến video đăng được, chạy bằng trợ lý AI trên máy bạn.**
 
-Phiên bản 1.6.0 · Phát hành bởi AI CỘNG VN · [English](README.en.md)
+Phiên bản 1.7.0 · Phát hành bởi AI CỘNG VN · [English](README.en.md)
 
-YouTube Machine là bộ 28 skill cho trợ lý AI chạy trên máy, dùng tốt nhất với Claude Code. Bộ skill dẫn bạn đi qua từng bước, từ lúc chọn chủ đề kênh tới khi đăng video và học từ số liệu thật. Ở mỗi bước, trợ lý hỏi bạn vài câu trước khi làm, nên kênh mang dấu ấn riêng của bạn. Mọi kết quả được lưu trong thư mục hồ sơ kênh, nên bạn làm tiếp lúc nào cũng được.
+YouTube Machine là bộ 29 skill cho trợ lý AI chạy trên máy, dùng tốt nhất với Claude Code. Bộ skill dẫn bạn đi qua từng bước, từ lúc chọn chủ đề kênh tới khi đăng video và học từ số liệu thật. Ở mỗi bước, trợ lý hỏi bạn vài câu trước khi làm, nên kênh mang dấu ấn riêng của bạn. Mọi kết quả được lưu trong thư mục hồ sơ kênh, nên bạn làm tiếp lúc nào cũng được.
 
 > Nội dung skill nằm trên máy chủ và được phát qua **Cổng YTM**. Repo này chỉ có phần khung, công cụ và mẫu. Muốn dùng, bạn đăng nhập bằng Gmail đã đăng ký AIcong.vn. Gmail mới được dùng thử 3 ngày trên 1 máy. Xem các gói tại [tool.aicong.vn/youtube-machine](https://tool.aicong.vn/youtube-machine/).
 
@@ -22,7 +22,7 @@ YouTube Machine là bộ 28 skill cho trợ lý AI chạy trên máy, dùng tố
 
 8 phim khoa học, hình dựng hoàn toàn bằng code (Three.js). Máy quay đi một mạch từ đầu tới cuối, không thấy chỗ cắt ghép. Hình không dùng clip AI nên không tốn tín dụng tạo video.
 
-> **Sắp có.** Bước `yt-07p-phim-3d` làm ra loại phim này đang hoàn thiện, **chưa có trong bản 1.6.0**. Cách dựng 3D dùng được ngay hôm nay là bước 7k ở ngay bên dưới.
+> **Mới trong bản 1.7.0.** Bước `yt-07p-phim-3d` làm loại phim này: nói "làm phim 3D" hoặc "bên trong X" là bắt đầu được. Bước này đang là bản thử, chỉ có khung ngang 16:9 và hợp phim khoảng 1 phút. Bộ skill kèm mã của 5 phim để trợ lý học cách làm: hố đen, Mariana, cơn bão, đồng hồ và lòng đất.
 
 #### Từ thiên hà tới quark
 
@@ -116,7 +116,7 @@ YouTube Machine là bộ 28 skill cho trợ lý AI chạy trên máy, dùng tố
 </tr>
 </table>
 
-### 3D dùng được ngay: bước 7k
+### Video 3D có nhân vật: bước 7k
 
 `yt-07k-khoi-vuong` tự dựng video 3D bằng WebGL từ kịch bản và giọng đọc, chạy trên máy bạn, không tốn tín dụng hình.
 
@@ -144,8 +144,9 @@ YouTube Machine là bộ 28 skill cho trợ lý AI chạy trên máy, dùng tố
 
 ## Có gì mới
 
-Các thay đổi chính từ bản 1.3.0 tới 1.6.0. Đầy đủ ở [CHANGELOG.md](CHANGELOG.md).
+Các thay đổi chính từ bản 1.3.0 tới 1.7.0. Đầy đủ ở [CHANGELOG.md](CHANGELOG.md).
 
+- **Phim 3D một cú máy (1.7.0).** Skill `yt-07p-phim-3d` viết phim khoa học 3D bằng code Three.js, có tiếng, có lệnh soát chỗ nối và khung lỗi. Không tốn tín dụng hình.
 - **Radar từ khóa.** Ghi vài từ của ngách, `tools/radar.mjs` thu vài trăm cụm từ gợi ý YouTube, đo lượt xem trong tháng và tìm video vượt trội ở kênh nhỏ.
 - **Nhận số từ YouTube Studio.** Gửi file zip xuất từ Studio, `tools/nhap-studio.mjs` khớp từng video và chỉ ra chỗ đang nghẽn: chưa được hiển thị, ít người bấm hay người xem bỏ sớm.
 - **Thời lượng theo sức kênh.** Kênh mới làm video ngắn hơn, chỉ làm dài hơn khi số liệu cho thấy người xem ở lại.
@@ -184,6 +185,7 @@ Các thay đổi chính từ bản 1.3.0 tới 1.6.0. Đầy đủ ở [CHANGELO
 | Soát | Soát kỹ thuật và đối chiếu lời hứa của video trước khi đăng | `yt-07x-soat` |
 | Shorts | Chọn đoạn đứng độc lập, cắt dọc, thêm phụ đề | `yt-07r-shorts` |
 | 7k | Video 3D tự dựng bằng WebGL: 10 phong cách khối (dọc) và 6 phong cách diễn xuất (ngang hoặc dọc), không tốn tín dụng hình | `yt-07k-khoi-vuong` |
+| 7p | Phim khoa học 3D một cú máy liền bằng Three.js, khung ngang, không tốn tín dụng hình (bản thử) | `yt-07p-phim-3d` |
 | Thumbnail | Ghép chữ đúng dấu tiếng Việt, so ở cỡ nhỏ | `yt-08t-thumbnail` |
 | 8 | Gói SEO: 5 tiêu đề, mô tả, chương, tag, checklist đăng | `yt-08-seo-publish` |
 | 9 | 48 giờ đầu sau khi đăng, xử lý khi video ít lượt xem | `yt-09-post-publish` |
@@ -297,6 +299,7 @@ Mở trợ lý trong thư mục và nói bằng lời thường:
 | "Tiếp tục kênh <tên>" | Đọc tiến độ và làm bước kế tiếp |
 | "Viết kịch bản video số 4 cho kênh <tên>" | Đi thẳng tới bước đó |
 | "Radar" / "Tuần này có gì hot" | Quét từ khóa mới, đề xuất 3-5 chủ đề để bạn duyệt |
+| "Làm phim 3D bên trong <vật>" | Lập bảng hành trình để bạn duyệt, rồi viết và dựng phim 3D |
 | "Làm motion cho đoạn này" | Dựng motion graphics bằng HyperFrames |
 | "Phân tích cách dựng video <link>" | Mổ xẻ nhịp cắt và cấu trúc của video đó |
 | "Kênh chiếm bao nhiêu ổ đĩa" / "Dọn file video 003" | Báo dung lượng, liệt kê file rồi chờ bạn đồng ý mới dọn |
@@ -315,6 +318,7 @@ Không cần cài hết ngay. Tới bước nào cần công cụ gì, trợ lý
 | [Flow AIC](https://github.com/DuongBaoNgocAI/flow-aic-releases/releases/latest) | Tạo ảnh và clip hàng loạt. Không có thì skill đưa prompt để bạn dùng công cụ khác |
 | Blender 5.x + ffmpeg | Đường dựng tự động |
 | MCP for Blender (`uvx mcp-for-blender` + addon) | Điều khiển Blender trực tiếp để dựng cảnh 3D, tùy chọn. Cài và nối bằng `node tools/blender/kiem-mcp.mjs` |
+| Chrome hoặc Edge + ffmpeg | Dựng video 3D (bước 7k, 7p). Tiếng của 7p cần thêm Python có numpy và scipy |
 | CapCut | Đường dựng làm tay, hợp với máy yếu |
 | HyperFrames + ffmpeg | Motion graphics, tự tải qua `npx` khi dùng |
 
@@ -338,6 +342,7 @@ youtube-machine/
 │   ├── chong-lap.mjs         # so kịch bản với video trước
 │   ├── soat.mjs              # soát thành phẩm
 │   ├── khoi-vuong/           # dựng video 3D bằng WebGL (bước 7k)
+│   ├── phim-3d/              # dựng phim 3D một cú máy (bước 7p)
 │   ├── flow/ motion/ footage/ thumbnail/ blender/
 └── channels/
     ├── _template/            # mẫu hồ sơ kênh

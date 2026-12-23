@@ -4,9 +4,9 @@
 
 **A start-to-finish workflow for building a YouTube channel, from zero to a published video, run by an AI assistant on your own computer.**
 
-Version 1.6.0 · Published by AI CỘNG VN · [Tiếng Việt](README.md)
+Version 1.7.0 · Published by AI CỘNG VN · [Tiếng Việt](README.md)
 
-YouTube Machine is a set of 28 skills for AI coding assistants that run on your machine. It works best with Claude Code. The skills take you through every step, from picking a niche to publishing a video and learning from real analytics. Before each step, the assistant asks you a few questions, so the channel ends up reflecting your own choices. Everything is saved in a per-channel folder, so you can pick up where you left off at any time.
+YouTube Machine is a set of 29 skills for AI coding assistants that run on your machine. It works best with Claude Code. The skills take you through every step, from picking a niche to publishing a video and learning from real analytics. Before each step, the assistant asks you a few questions, so the channel ends up reflecting your own choices. Everything is saved in a per-channel folder, so you can pick up where you left off at any time.
 
 > The skill content is served from a server through the **YTM Gateway** (Cổng YTM). This repository contains only the framework, tools and templates. To use it, you sign in with the Gmail account registered at AIcong.vn. A new Gmail account gets a 3-day trial on 1 computer. Plans are listed at [tool.aicong.vn/youtube-machine](https://tool.aicong.vn/youtube-machine/).
 >
@@ -24,7 +24,7 @@ These are frames taken straight from videos the author made with this workflow i
 
 8 science films with visuals built entirely in code (Three.js). The camera travels in one continuous move with no visible cuts. No AI video clips are used, so they cost no video generation credits.
 
-> **Coming soon.** The step that makes these films, `yt-07p-phim-3d`, is still being finished and is **not included in version 1.6.0**. The 3D route you can use today is step 7k, shown right below.
+> **New in 1.7.0.** The `yt-07p-phim-3d` step makes this kind of film: ask for "phim 3D" (3D film) or "bên trong X" (inside X) to start. It is a trial release, 16:9 only, best for films of about 1 minute. The kit includes the code of 5 films for the assistant to learn from: black hole, Mariana, hurricane, watch and Earth.
 
 #### From galaxy to quark
 
@@ -118,7 +118,7 @@ These are frames taken straight from videos the author made with this workflow i
 </tr>
 </table>
 
-### 3D you can use today: step 7k
+### 3D videos with characters: step 7k
 
 `yt-07k-khoi-vuong` builds 3D videos in WebGL from your script and voice-over, on your own machine, with no image credits.
 
@@ -146,8 +146,9 @@ These are frames taken straight from videos the author made with this workflow i
 
 ## What's new
 
-Main changes from 1.3.0 to 1.6.0. The full list is in [CHANGELOG.md](CHANGELOG.md) (Vietnamese).
+Main changes from 1.3.0 to 1.7.0. The full list is in [CHANGELOG.md](CHANGELOG.md) (Vietnamese).
 
+- **One-take 3D films (1.7.0).** The `yt-07p-phim-3d` skill writes 3D science films in Three.js, with sound and checks for joins and broken frames. No image credits needed.
 - **Keyword radar.** Give it a few seed words and `tools/radar.mjs` collects a few hundred YouTube suggestions, measures this month's views and finds breakout videos on small channels.
 - **YouTube Studio import.** Send the zip exported from Studio and `tools/nhap-studio.mjs` matches each video and points to the bottleneck: not being shown, not being clicked, or viewers leaving early.
 - **Length based on channel strength.** New channels make shorter videos and only go longer once the numbers show viewers stay.
@@ -186,6 +187,7 @@ Main changes from 1.3.0 to 1.6.0. The full list is in [CHANGELOG.md](CHANGELOG.m
 | Review | Runs technical checks and verifies the video keeps its promise before publishing | `yt-07x-soat` |
 | Shorts | Picks standalone moments, crops them vertical and adds subtitles | `yt-07r-shorts` |
 | 7k | Builds 3D videos in WebGL with no image credits: 10 block styles (vertical) and 6 acting styles (16:9 or vertical) | `yt-07k-khoi-vuong` |
+| 7p | Makes one-take 3D science films in Three.js, 16:9, with no image credits (trial) | `yt-07p-phim-3d` |
 | Thumbnail | Places text correctly and checks it at small size | `yt-08t-thumbnail` |
 | 8 | Builds the SEO pack: 5 titles, description, chapters, tags, upload checklist | `yt-08-seo-publish` |
 | 9 | Covers the first 48 hours after publishing and what to do when views are low | `yt-09-post-publish` |
@@ -276,6 +278,7 @@ You don't need to install everything up front. The assistant tells you what each
 | [Flow AIC](https://github.com/DuongBaoNgocAI/flow-aic-releases/releases/latest) | Batch image and clip generation. Without it, the skills give you prompts to use elsewhere |
 | Blender 5.x + ffmpeg | Automated editing |
 | MCP for Blender (`uvx mcp-for-blender` + addon) | Control Blender directly to build 3D scenes, optional. Install and connect with `node tools/blender/kiem-mcp.mjs` |
+| Chrome or Edge + ffmpeg | Builds 3D videos (steps 7k and 7p). Sound in 7p also needs Python with numpy and scipy |
 | CapCut | Manual editing, suited to lower-end machines |
 | HyperFrames + ffmpeg | Motion graphics, fetched via `npx` on demand |
 

@@ -26,5 +26,8 @@ Bạn tự chịu trách nhiệm về nội dung đăng tải, chi phí các cô
 - Font Anton: SIL Open Font License, tools/blender/fonts/OFL-Anton.txt
 - Font Special Elite: Apache License 2.0, tools/blender/fonts/LICENSE-SpecialElite.txt
 - Mẫu âm thanh Kenney: CC0, tools/blender/sfx-cc0/*/License.txt
+- Three.js: giấy phép MIT, tools/phim-3d/web/lib/LICENSE
+- topojson-client: giấy phép ISC, tools/phim-3d/web/lib/LICENSE-topojson.txt
+- Bản đồ đất liền: dữ liệu Natural Earth, phạm vi công cộng
 
 Các công cụ bên ngoài (Flow AIC, Eureka AIC, ElevenLabs, CapCut, Blender, ffmpeg) không đi kèm và có điều khoản riêng.
