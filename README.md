@@ -4,7 +4,7 @@
 
 **Quy trình xây kênh YouTube từ số 0 đến video đăng được, chạy bằng trợ lý AI trên máy bạn.**
 
-Phiên bản 1.8.0 · Phát hành bởi AI CỘNG VN · [English](README.en.md)
+Phiên bản 1.9.0 · Phát hành bởi AI CỘNG VN · [English](README.en.md)
 
 YouTube Machine là bộ 29 skill cho trợ lý AI chạy trên máy, dùng tốt nhất với Claude Code. Bộ skill dẫn bạn đi qua từng bước, từ lúc chọn chủ đề kênh tới khi đăng video và học từ số liệu thật. Ở mỗi bước, trợ lý hỏi bạn vài câu trước khi làm, nên kênh mang dấu ấn riêng của bạn. Mọi kết quả được lưu trong thư mục hồ sơ kênh, nên bạn làm tiếp lúc nào cũng được.
 
@@ -144,8 +144,9 @@ YouTube Machine là bộ 29 skill cho trợ lý AI chạy trên máy, dùng tố
 
 ## Có gì mới
 
-Các thay đổi chính từ bản 1.3.0 tới 1.8.0. Đầy đủ ở [CHANGELOG.md](CHANGELOG.md).
+Các thay đổi chính từ bản 1.3.0 tới 1.9.0. Đầy đủ ở [CHANGELOG.md](CHANGELOG.md).
 
+- **Phim hoạt hình 3D nhiều nhân vật (1.9.0).** Skill `yt-07h-hoat-hinh-3d` dựng truyện có vai, có thoại bằng code Three.js, mỗi vai một giọng AI, có khẩu hình. Không tốn tín dụng hình, giọng tính tín dụng riêng.
 - **Mô hình 3D chi tiết bằng Sculta (1.8.0).** `tools/phim-3d/mo-hinh.mjs` dựng công trình, dụng cụ, xe, máy bằng code, kiểm lưới rồi đưa vào phim 3D. Tùy chọn, Sculta tải riêng khi bạn đồng ý.
 - **Phim 3D một cú máy (1.7.0).** Skill `yt-07p-phim-3d` viết phim khoa học 3D bằng code Three.js, có tiếng, có lệnh soát chỗ nối và khung lỗi. Không tốn tín dụng hình.
 - **Radar từ khóa.** Ghi vài từ của ngách, `tools/radar.mjs` thu vài trăm cụm từ gợi ý YouTube, đo lượt xem trong tháng và tìm video vượt trội ở kênh nhỏ.
@@ -187,6 +188,7 @@ Các thay đổi chính từ bản 1.3.0 tới 1.8.0. Đầy đủ ở [CHANGELO
 | Shorts | Chọn đoạn đứng độc lập, cắt dọc, thêm phụ đề | `yt-07r-shorts` |
 | 7k | Video 3D tự dựng bằng WebGL: 10 phong cách khối (dọc) và 6 phong cách diễn xuất (ngang hoặc dọc), không tốn tín dụng hình | `yt-07k-khoi-vuong` |
 | 7p | Phim khoa học 3D một cú máy liền bằng Three.js, khung ngang, không tốn tín dụng hình (bản thử) | `yt-07p-phim-3d` |
+| 7h | Phim hoạt hình 3D nhiều nhân vật có thoại, mỗi vai một giọng, khung ngang, không tốn tín dụng hình (bản thử) | `yt-07h-hoat-hinh-3d` |
 | Thumbnail | Ghép chữ đúng dấu tiếng Việt, so ở cỡ nhỏ | `yt-08t-thumbnail` |
 | 8 | Gói SEO: 5 tiêu đề, mô tả, chương, tag, checklist đăng | `yt-08-seo-publish` |
 | 9 | 48 giờ đầu sau khi đăng, xử lý khi video ít lượt xem | `yt-09-post-publish` |
@@ -319,7 +321,7 @@ Không cần cài hết ngay. Tới bước nào cần công cụ gì, trợ lý
 | [Flow AIC](https://github.com/DuongBaoNgocAI/flow-aic-releases/releases/latest) | Tạo ảnh và clip hàng loạt. Không có thì skill đưa prompt để bạn dùng công cụ khác |
 | Blender 5.x + ffmpeg | Đường dựng tự động |
 | MCP for Blender (`uvx mcp-for-blender` + addon) | Điều khiển Blender trực tiếp để dựng cảnh 3D, tùy chọn. Cài và nối bằng `node tools/blender/kiem-mcp.mjs` |
-| Chrome hoặc Edge + ffmpeg | Dựng video 3D (bước 7k, 7p). Tiếng của 7p cần thêm Python có numpy và scipy |
+| Chrome hoặc Edge + ffmpeg | Dựng video 3D (bước 7k, 7p, 7h). Tiếng của 7p cần thêm Python có numpy và scipy; 7h cần numpy, scipy, pillow, và faster-whisper khi có giọng |
 | [Sculta](https://github.com/wrong-nebula/sculta) | Dựng mô hình 3D chi tiết cho bước 7p, tùy chọn. Phần mềm miễn phí, giấy phép GPL-3.0, tải riêng bằng `node tools/phim-3d/mo-hinh.mjs cai` |
 | CapCut | Đường dựng làm tay, hợp với máy yếu |
 | HyperFrames + ffmpeg | Motion graphics, tự tải qua `npx` khi dùng |
@@ -345,6 +347,7 @@ youtube-machine/
 │   ├── soat.mjs              # soát thành phẩm
 │   ├── khoi-vuong/           # dựng video 3D bằng WebGL (bước 7k)
 │   ├── phim-3d/              # dựng phim 3D một cú máy (bước 7p)
+│   ├── hoat-hinh-3d/         # dựng phim hoạt hình 3D nhiều nhân vật (bước 7h)
 │   ├── flow/ motion/ footage/ thumbnail/ blender/
 └── channels/
     ├── _template/            # mẫu hồ sơ kênh

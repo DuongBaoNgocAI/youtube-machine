@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 1.9.0 (2026-12-26)
+- Skill mới `yt-07h-hoat-hinh-3d`: làm phim hoạt hình 3D có nhiều nhân vật diễn xuất bằng code Three.js, mỗi vai một giọng AI, có khẩu hình, nét mặt, dáng tay, tiếng động và phụ đề. Hình vẽ ngay trên máy, không tốn tín dụng hình. Nói "phim hoạt hình 3D" hay "nhân vật 3D nói chuyện" là bắt đầu được.
+- Công cụ `tools/hoat-hinh-3d/hoat-hinh.mjs` có sẵn một phim mẫu 2 cảnh, 17 bối cảnh, 35 đạo cụ, 14 nét mặt, lệnh đo khớp tay chân ở mọi khung và lệnh dò khung lỗi trước khi đăng. Nhân vật mẫu nhiều người cùng có: đổi màu da, tóc, áo quần theo kênh của bạn trước khi làm.
+- Giọng đọc vẫn tốn tín dụng giọng. Lệnh báo số ký tự trước và chỉ chạy khi bạn đã đồng ý mức tối đa.
+- Bước 7h là bản thử: chỉ có khung ngang 16:9, mới đo trên máy Windows có card rời. Cần Chrome hoặc Edge, ffmpeg và Python có numpy, scipy, pillow, thêm faster-whisper khi có giọng.
+
 ## 1.8.0 (2026-12-23)
 - Phim 3D (bước 7p) dựng được mô hình chi tiết bằng Sculta: khối đá sứt góc, xe trượt, bình gốm, công trình, dụng cụ, vật nhiều bộ phận ghép. Công cụ mới `tools/phim-3d/mo-hinh.mjs` tạo mẫu, vẽ tờ ảnh xem trước, kiểm lưới rồi đưa mô hình thẳng vào phim Three.js. Không tốn tín dụng hình.
 - Sculta là tùy chọn và không nằm trong bộ skill. Trợ lý hỏi bạn trước khi tải lần đầu (khoảng 2 MB từ npm, phần mềm miễn phí, giấy phép GPL-3.0). Không cài thì phim 3D vẫn làm được như cũ.

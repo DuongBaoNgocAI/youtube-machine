@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+const gui=(t,b)=>fetch(t,{method:'POST',body:b}),g=console.error
+console.error=(...a)=>{g(...a);gui('loi',a.map(String).join(' ').slice(0,3000))}
+addEventListener('unhandledrejection',e=>console.error(e.reason?.stack||e.reason))
+try{
+  const v=await(await fetch('viec')).json(),{tao}=await import('./'+v.canh),p=await tao(v.W,v.H,v.ss)
+  if(v.phan){const S=p.S2,[a,b,...F]=v.phan;await gui('cu',JSON.stringify(S.map(s=>({ten:s.ten,t0:s.t0,t1:s.t1}))));v.moc=S.flatMap((s,i)=>i%b===a?F.map((f,j)=>[s.t0+(s.t1-s.t0)*f,i*F.length+j]):[])}
+  for(let i=0;i<v.moc.length;i++){const[t,ma]=v.phan?v.moc[i]:[v.moc[i],i];p.ve(t);const b=await new Promise(r=>p.canvas.toBlob(r,'image/jpeg',.95));await gui('khung?i='+ma,b)}
+  await gui('het','')
+}catch(e){gui('loi',String(e.stack||e)).then(()=>gui('het',''))}
+</script>

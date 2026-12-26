@@ -8,6 +8,7 @@ import http from 'http'
 import crypto from 'crypto'
 import { fileURLToPath } from 'url'
 import { spawn, spawnSync } from 'child_process'
+import { moHoSo, xoaHoSo } from './ho-so-tam.mjs'
 
 const DAY = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(DAY, 'web'), MAU = path.join(DAY, 'phim-mau')
 const DUNG = `Dùng: node tools/phim-3d/phim-3d.mjs <lệnh>
@@ -38,14 +39,14 @@ const LOAI = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
 // Mở trình duyệt ẩn, chạy một việc: vẽ khung ra thư mục, hoặc ghi luồng hình H.264 vào file
 function ve(tm, ten, viec, { khungRa, hinhRa }) {
   const co = [path.join(tm, 'phim'), MAU].some(t => fs.existsSync(path.join(t, ten + '.js'))); if (!co) throw new Loi(`Không thấy phim/${ten}.js trong ${tm}`)
-  const exe = trinhDuyet(), ma = '/' + crypto.randomBytes(8).toString('hex') + '/', hoSo = fs.mkdtempSync(path.join(os.tmpdir(), 'ytm-phim3d-'))
+  const exe = trinhDuyet(), ma = '/' + crypto.randomBytes(8).toString('hex') + '/', hoSo = moHoSo('ytm-phim3d-')
   if (hinhRa) fs.writeFileSync(hinhRa, '')
   return new Promise((duoc, hong) => {
     let con, mat = Date.now(), het = false, canh; const loiGL = []
     const ket = e => {
       if (het) return; het = true; clearInterval(canh); may.close()
       if (con?.pid) { if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(con.pid), '/t', '/f'], { stdio: 'ignore', windowsHide: true }); else con.kill('SIGKILL') }
-      try { fs.rmSync(hoSo, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) } catch {}
+      xoaHoSo(hoSo)
       e ? hong(e) : loiGL.length ? hong(new Loi('Shader hoặc mã phim báo lỗi:\n' + loiGL.slice(0, 3).join('\n').slice(0, 3000))) : duoc()
     }
     const may = http.createServer((q, r) => {
